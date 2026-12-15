@@ -2,14 +2,14 @@
 node_modules/
 .pnpm-store/
 
-# Build & Qwik artifacts
-dist/
-server/
-lib/
-lib-types/
-tmp/
-.qwik/
-coverage/
+# Build & Qwik artifacts (root-anchored so src/infrastructure/server is tracked)
+/dist/
+/server/
+/lib/
+/lib-types/
+/tmp/
+/.qwik/
+/coverage/
 *.tsbuildinfo
 
 # Logs & OS
