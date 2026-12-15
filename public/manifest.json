@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/web-manifest-combined.json",
+  "name": "Qwik 2 Resumable Streaming Co-Pilot",
+  "short_name": "Qwik2 Co-Pilot",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "description": "Zero-hydration resumable streaming AI Co-Pilot built with Qwik 2 and WebSockets."
+}
