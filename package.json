@@ -1,0 +1,62 @@
+{
+  "name": "qwik2-resumable-streaming-copilot",
+  "version": "1.0.0",
+  "description": "Zero-hydration Qwik 2 Resumable Streaming AI Co-Pilot with WebSockets, Optimistic UI rollback, Clean Architecture & deterministic agent guardrails.",
+  "type": "module",
+  "scripts": {
+    "build": "qwik build",
+    "build.client": "vite build",
+    "build.preview": "vite build --ssr src/entry.preview.tsx",
+    "typecheck": "tsc --noEmit",
+    "dev": "vite --mode ssr",
+    "ws:server": "tsx src/infrastructure/server/copilotWsServer.ts",
+    "fmt": "prettier --write .",
+    "fmt.check": "prettier --check .",
+    "lint": "eslint \"src/**/*.ts*\" \"tests/**/*.ts*\"",
+    "preview": "qwik build preview && vite preview --port 4173",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "qwik": "qwik"
+  },
+  "dependencies": {
+    "ws": "^8.18.0",
+    "zod": "^3.25.48"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@qwik.dev/core": "^2.0.0-rc.6",
+    "@qwik.dev/router": "^2.0.0-rc.6",
+    "@types/node": "^22.15.0",
+    "@types/ws": "^8.18.0",
+    "@vitest/coverage-v8": "^4.0.18",
+    "eslint": "^10.15.0",
+    "eslint-plugin-qwik": "^2.0.0-rc.6",
+    "globals": "^17.0.0",
+    "prettier": "^3.7.4",
+    "tsx": "^4.19.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.56.1",
+    "vite": "8.3.8",
+    "vite-tsconfig-paths": "^4.2.1",
+    "vitest": "^4.0.18"
+  },
+  "engines": {
+    "node": "^20.3.0 || >=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "keywords": [
+    "qwik",
+    "qwik2",
+    "resumability",
+    "typescript",
+    "websockets",
+    "optimistic-ui",
+    "ai-copilot",
+    "clean-architecture",
+    "vite",
+    "vitest"
+  ],
+  "author": "David E. Hernandez G <sordost2001@gmail.com> (https://github.com/davhernandezgo)",
+  "license": "MIT"
+}

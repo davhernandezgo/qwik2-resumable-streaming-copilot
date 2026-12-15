@@ -108,7 +108,7 @@ jobs:
         run: npm ci
 
       - name: Build Qwik 2 Client + SSR Server Bundles
-        run: npm run build
+        run: npm run build && npm run build.preview
 
       - name: Verify Production Docker Image Build
         if: needs.scaffold-verify.outputs.has_dockerfile == 'true'
