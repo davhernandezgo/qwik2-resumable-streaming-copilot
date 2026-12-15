@@ -1,0 +1,115 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scaffold-verify:
+    name: Scaffold Hygiene Check
+    runs-on: ubuntu-latest
+    outputs:
+      has_package_json: ${{ steps.check.outputs.has_package_json }}
+      has_dockerfile: ${{ steps.check.outputs.has_dockerfile }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect repository readiness
+        id: check
+        run: |
+          test -f LICENSE
+          test -f .gitignore
+          test -f .github/PULL_REQUEST_TEMPLATE.md
+          if [ -f package.json ]; then
+            echo "has_package_json=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_package_json=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -f Dockerfile ]; then
+            echo "has_dockerfile=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_dockerfile=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  lint-and-typecheck:
+    name: Lint & Strict TypeScript
+    needs: scaffold-verify
+    if: needs.scaffold-verify.outputs.has_package_json == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: ESLint + Qwik Resumability Rules
+        run: npm run lint
+
+      - name: Strict TypeScript Typecheck
+        run: npm run typecheck
+
+  test-and-coverage:
+    name: Vitest Unit & Integration Tests (Coverage)
+    needs: scaffold-verify
+    if: needs.scaffold-verify.outputs.has_package_json == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Vitest Suite with Coverage
+        run: npm run test:coverage
+
+  build-and-docker:
+    name: Qwik 2 Production Build & Docker Verification
+    needs: [lint-and-typecheck, test-and-coverage, scaffold-verify]
+    if: needs.scaffold-verify.outputs.has_package_json == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Qwik 2 Client + SSR Server Bundles
+        run: npm run build
+
+      - name: Verify Production Docker Image Build
+        if: needs.scaffold-verify.outputs.has_dockerfile == 'true'
+        run: docker build -t qwik2-resumable-streaming-copilot:ci .
