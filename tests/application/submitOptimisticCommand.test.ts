@@ -18,7 +18,11 @@ describe("Application Use Cases", () => {
     const transport = new SimulatedResumableTransport({ tokenIntervalMs: 1 });
     const repo = new InMemoryCopilotRepository();
     const limiter = new TokenBucketLimiter({ capacity: 5, refillPerSecond: 5 });
-    const useCase = new SubmitOptimisticCommandUseCase(transport, repo, limiter);
+    const useCase = new SubmitOptimisticCommandUseCase(
+      transport,
+      repo,
+      limiter,
+    );
     const snapshotUseCase = new ExportResumableSnapshotUseCase(repo);
 
     let session = createInitialSessionState("sess-app-1", "simulated");
@@ -76,7 +80,11 @@ describe("Application Use Cases", () => {
     const transport = new SimulatedResumableTransport({ tokenIntervalMs: 1 });
     const repo = new InMemoryCopilotRepository();
     const limiter = new TokenBucketLimiter({ capacity: 2, refillPerSecond: 0 });
-    const useCase = new SubmitOptimisticCommandUseCase(transport, repo, limiter);
+    const useCase = new SubmitOptimisticCommandUseCase(
+      transport,
+      repo,
+      limiter,
+    );
 
     const baseSession = createInitialSessionState("sess-err", "simulated");
 
@@ -145,11 +153,16 @@ describe("Application Use Cases", () => {
     expect(replayed.length).toBeGreaterThan(0);
     expect(replayed.every((seq) => seq > 2)).toBe(true);
 
-    const cancelTransport = new SimulatedResumableTransport({ tokenIntervalMs: 10 });
+    const cancelTransport = new SimulatedResumableTransport({
+      tokenIntervalMs: 10,
+    });
     const cancelEvents: string[] = [];
     cancelTransport.subscribe((ev) => cancelEvents.push(ev.type));
     await cancelTransport.connect();
-    const runPromise = cancelTransport.submitCommand("sim-cancel", "General custom prompt");
+    const runPromise = cancelTransport.submitCommand(
+      "sim-cancel",
+      "General custom prompt",
+    );
     await cancelTransport.cancelCommand("sim-cancel");
     await runPromise;
     await cancelTransport.disconnect();

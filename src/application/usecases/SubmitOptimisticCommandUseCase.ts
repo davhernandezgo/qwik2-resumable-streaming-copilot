@@ -54,11 +54,16 @@ export class SubmitOptimisticCommandUseCase {
 
     // 2. Token-bucket rate limit enforcement
     if (!this.rateLimiter.tryConsume(1)) {
-      const rolledBack = applyOptimisticRollback(optimisticState, params.commandId, {
-        reasonCode: "RATE_LIMITED",
-        message: "Token bucket exhausted: please wait before dispatching more commands.",
-        rolledBackAt: now,
-      });
+      const rolledBack = applyOptimisticRollback(
+        optimisticState,
+        params.commandId,
+        {
+          reasonCode: "RATE_LIMITED",
+          message:
+            "Token bucket exhausted: please wait before dispatching more commands.",
+          rolledBackAt: now,
+        },
+      );
       await this.repository.appendAuditLog({
         id: `audit-${params.commandId}-ratelimit`,
         commandId: params.commandId,
@@ -76,11 +81,15 @@ export class SubmitOptimisticCommandUseCase {
     // 3. Guardrail policy check (patterns + Shannon entropy)
     const decision = this.guardrail.evaluate(params.prompt);
     if (!decision.allowed) {
-      const rolledBack = applyOptimisticRollback(optimisticState, params.commandId, {
-        reasonCode: "GUARDRAIL_BLOCKED",
-        message: `${decision.code}: ${decision.reason}`,
-        rolledBackAt: now,
-      });
+      const rolledBack = applyOptimisticRollback(
+        optimisticState,
+        params.commandId,
+        {
+          reasonCode: "GUARDRAIL_BLOCKED",
+          message: `${decision.code}: ${decision.reason}`,
+          rolledBackAt: now,
+        },
+      );
       await this.repository.appendAuditLog({
         id: `audit-${params.commandId}-guardrail`,
         commandId: params.commandId,
@@ -124,11 +133,15 @@ export class SubmitOptimisticCommandUseCase {
         ? "CIRCUIT_OPEN"
         : "TRANSPORT_ERROR";
 
-      const rolledBack = applyOptimisticRollback(optimisticState, params.commandId, {
-        reasonCode,
-        message,
-        rolledBackAt: Date.now(),
-      });
+      const rolledBack = applyOptimisticRollback(
+        optimisticState,
+        params.commandId,
+        {
+          reasonCode,
+          message,
+          rolledBackAt: Date.now(),
+        },
+      );
 
       await this.repository.appendAuditLog({
         id: `audit-${params.commandId}-transport-err`,

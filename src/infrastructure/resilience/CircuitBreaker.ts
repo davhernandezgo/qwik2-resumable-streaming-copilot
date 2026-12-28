@@ -33,7 +33,9 @@ export class CircuitBreaker {
   public async execute<T>(operation: () => Promise<T>): Promise<T> {
     const current = this.getState();
     if (current === "OPEN") {
-      throw new Error("CircuitBreaker is OPEN: transport temporarily isolated.");
+      throw new Error(
+        "CircuitBreaker is OPEN: transport temporarily isolated.",
+      );
     }
 
     try {

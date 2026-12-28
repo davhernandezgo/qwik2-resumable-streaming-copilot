@@ -50,7 +50,10 @@ function recomputeMetrics(
   let totalSeconds = 0;
   for (const cmd of verified) {
     if (cmd.completedAt !== null && cmd.firstTokenAt !== null) {
-      const spanSec = Math.max(0.05, (cmd.completedAt - cmd.firstTokenAt) / 1000);
+      const spanSec = Math.max(
+        0.05,
+        (cmd.completedAt - cmd.firstTokenAt) / 1000,
+      );
       totalTokens += cmd.tokenCount;
       totalSeconds += spanSec;
     }
@@ -141,7 +144,11 @@ export function applyStreamAck(
   return {
     ...state,
     commands,
-    metrics: recomputeMetrics(commands, serverSeq, state.metrics.lazyChunksActivated),
+    metrics: recomputeMetrics(
+      commands,
+      serverSeq,
+      state.metrics.lazyChunksActivated,
+    ),
   };
 }
 
@@ -169,7 +176,11 @@ export function applyStreamToolTrace(
   return {
     ...state,
     commands,
-    metrics: recomputeMetrics(commands, serverSeq, state.metrics.lazyChunksActivated),
+    metrics: recomputeMetrics(
+      commands,
+      serverSeq,
+      state.metrics.lazyChunksActivated,
+    ),
   };
 }
 
@@ -186,20 +197,25 @@ export function applyStreamTokenChunk(
     return state;
   }
 
-  const commands = updateCommandById(state.commands, params.commandId, (cmd) => {
-    if (cmd.status === "rolled_back" || cmd.status === "verified") return cmd;
-    const deltaTokens = params.tokenDelta.trim().length > 0
-      ? params.tokenDelta.trim().split(/\s+/).length
-      : 1;
-    return {
-      ...cmd,
-      status: "streaming",
-      outputTokens: `${cmd.outputTokens}${params.tokenDelta}`,
-      tokenCount: cmd.tokenCount + deltaTokens,
-      firstTokenAt: cmd.firstTokenAt ?? params.now,
-      lastServerSeq: params.serverSeq,
-    };
-  });
+  const commands = updateCommandById(
+    state.commands,
+    params.commandId,
+    (cmd) => {
+      if (cmd.status === "rolled_back" || cmd.status === "verified") return cmd;
+      const deltaTokens =
+        params.tokenDelta.trim().length > 0
+          ? params.tokenDelta.trim().split(/\s+/).length
+          : 1;
+      return {
+        ...cmd,
+        status: "streaming",
+        outputTokens: `${cmd.outputTokens}${params.tokenDelta}`,
+        tokenCount: cmd.tokenCount + deltaTokens,
+        firstTokenAt: cmd.firstTokenAt ?? params.now,
+        lastServerSeq: params.serverSeq,
+      };
+    },
+  );
 
   return {
     ...state,
@@ -221,22 +237,30 @@ export function applyStreamComplete(
   },
 ): CopilotSessionState {
   const nextSeq = Math.max(state.metrics.lastAckedSeq, params.serverSeq);
-  const commands = updateCommandById(state.commands, params.commandId, (cmd) => {
-    if (cmd.status === "rolled_back") return cmd;
-    return {
-      ...cmd,
-      status: "verified",
-      optimisticLabel: "Verified & committed via stream",
-      firstTokenAt: cmd.firstTokenAt ?? params.now,
-      completedAt: params.now,
-      lastServerSeq: nextSeq,
-    };
-  });
+  const commands = updateCommandById(
+    state.commands,
+    params.commandId,
+    (cmd) => {
+      if (cmd.status === "rolled_back") return cmd;
+      return {
+        ...cmd,
+        status: "verified",
+        optimisticLabel: "Verified & committed via stream",
+        firstTokenAt: cmd.firstTokenAt ?? params.now,
+        completedAt: params.now,
+        lastServerSeq: nextSeq,
+      };
+    },
+  );
 
   return {
     ...state,
     commands,
-    metrics: recomputeMetrics(commands, nextSeq, state.metrics.lazyChunksActivated),
+    metrics: recomputeMetrics(
+      commands,
+      nextSeq,
+      state.metrics.lazyChunksActivated,
+    ),
   };
 }
 
