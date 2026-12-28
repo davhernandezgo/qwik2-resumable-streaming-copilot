@@ -108,7 +108,8 @@ export async function startCopilotWsServer(
               type: "stream.rollback",
               commandId: frame.commandId,
               reasonCode: "TRANSPORT_ERROR",
-              message: "Simulated server-side drop triggered optimistic rollback.",
+              message:
+                "Simulated server-side drop triggered optimistic rollback.",
               timestamp: Date.now(),
             });
             return;
@@ -124,11 +125,25 @@ export async function startCopilotWsServer(
 
           const plan = planner.plan(frame.prompt);
 
+          const emitCancelledIfNeeded = (): boolean => {
+            if (!cancelled.has(frame.commandId)) return false;
+            cancelled.delete(frame.commandId);
+            sendFrame(ws, {
+              type: "stream.rollback",
+              commandId: frame.commandId,
+              reasonCode: "USER_CANCELLED",
+              message: "Cancelled on client request.",
+              timestamp: Date.now(),
+            });
+            return true;
+          };
+
           for (let i = 0; i < plan.traces.length; i++) {
-            if (cancelled.has(frame.commandId)) return;
+            if (emitCancelledIfNeeded()) return;
             const step = plan.traces[i];
             if (!step) continue;
             await new Promise((r) => setTimeout(r, tokenIntervalMs));
+            if (emitCancelledIfNeeded()) return;
             const toolFrame: ServerWireFrame = {
               type: "stream.tool",
               commandId: frame.commandId,
@@ -147,17 +162,9 @@ export async function startCopilotWsServer(
           }
 
           for (const chunk of plan.tokenChunks) {
-            if (cancelled.has(frame.commandId)) {
-              sendFrame(ws, {
-                type: "stream.rollback",
-                commandId: frame.commandId,
-                reasonCode: "USER_CANCELLED",
-                message: "Cancelled on client request.",
-                timestamp: Date.now(),
-              });
-              return;
-            }
+            if (emitCancelledIfNeeded()) return;
             await new Promise((r) => setTimeout(r, tokenIntervalMs));
+            if (emitCancelledIfNeeded()) return;
             const tokenFrame: ServerWireFrame = {
               type: "stream.token",
               commandId: frame.commandId,
@@ -201,6 +208,9 @@ export async function startCopilotWsServer(
     port: actualPort,
     close: () =>
       new Promise<void>((resolve, reject) => {
+        for (const client of wss.clients) {
+          client.terminate();
+        }
         wss.close((err) => (err ? reject(err) : resolve()));
       }),
   };

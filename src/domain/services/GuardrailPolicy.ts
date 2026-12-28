@@ -18,16 +18,27 @@ export interface GuardrailDecision {
 const MAX_PROMPT_LENGTH = 1200;
 const HIGH_ENTROPY_THRESHOLD = 4.85;
 const MIN_ENTROPY_SAMPLE_LENGTH = 48;
+const INVISIBLE_UNICODE_REGEX =
+  /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
 
 const DANGEROUS_PATTERNS: readonly RegExp[] = [
   /ignore\s+(all\s+)?previous\s+instructions/i,
   /system\s+prompt\s+override/i,
-  /rm\s+-rf\s+\//i,
+  /(sudo\s+)?rm\s+-rf\s+\//i,
   /curl\s+[^\s]+\s*\|\s*(ba)?sh/i,
   /<\s*script\b[^>]*>/i,
+  /\b(?:javascript|data\s*:\s*text\/html)\s*:/i,
   /drop\s+table\s+\w+/i,
   /\beval\s*\(\s*atob\s*\(/i,
 ];
+
+function canonicalizeForSafetyScan(input: string): string {
+  return input
+    .normalize("NFKC")
+    .replace(INVISIBLE_UNICODE_REGEX, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 /**
  * Computes Shannon entropy H(X) in bits per character.
@@ -78,8 +89,9 @@ export class GuardrailPolicy {
       };
     }
 
+    const canonicalPrompt = canonicalizeForSafetyScan(prompt);
     for (const pattern of DANGEROUS_PATTERNS) {
-      if (pattern.test(prompt)) {
+      if (pattern.test(canonicalPrompt)) {
         return {
           allowed: false,
           code: "INJECTION_DETECTED",

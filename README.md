@@ -5,7 +5,7 @@
 [![Vite](https://img.shields.io/badge/Vite-8.3-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
 [![WebSockets](https://img.shields.io/badge/Protocol-WebSocket_%2B_Zod-AC7EF4?style=for-the-badge)](https://github.com/websockets/ws)
 [![Vitest](https://img.shields.io/badge/Tests-Vitest_Coverage-2EA44F?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
-[![CI Status](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/davhernandezgo/qwik2-resumable-streaming-copilot/actions)
+[![CI](https://github.com/davhernandezgo/qwik2-resumable-streaming-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/davhernandezgo/qwik2-resumable-streaming-copilot/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
 > **Co-Piloto de Ingeniería en Tiempo Real con Cero Hidratación Inicial (`0.0 KB` JS en arranque)** construido sobre **Qwik 2 (`@qwik.dev/core` + `@qwik.dev/router`)**, **WebSockets bidireccionales validados con Zod**, **Optimistic UI con rollback determinista**, **Circuit Breaker + Token Bucket** y **Clean Architecture**.
@@ -31,9 +31,9 @@
 
 Los co-pilotos y consolas de agentes de IA modernos suelen sufrir **tres cuellos de botella estructurales** en producción:
 
-1. **El impuesto de la hidratación (*Hydration Tax*)**: En frameworks basados en hidratación tradicional (React/Next SSR clásico, Vue/Nuxt), el navegador recibe HTML SSR y debe descargar, parsear y re-ejecutar el árbol completo de componentes y listeners JS antes de que el usuario pueda escribir un comando. En dispositivos modestos o redes lentas, esto introduce cientos de milisegundos de *Total Blocking Time (TBT)*.
+1. **El impuesto de la hidratación (_Hydration Tax_)**: En frameworks basados en hidratación tradicional (React/Next SSR clásico, Vue/Nuxt), el navegador recibe HTML SSR y debe descargar, parsear y re-ejecutar el árbol completo de componentes y listeners JS antes de que el usuario pueda escribir un comando. En dispositivos modestos o redes lentas, esto introduce cientos de milisegundos de _Total Blocking Time (TBT)_.
 2. **Latencia percibida y estados rotos en streaming**: Esperar el roundtrip completo del servidor WebSocket antes de mostrar el comando hace que el co-piloto se sienta lento; pero implementar UI optimista sin una máquina de estados pura provoca comandos fantasma, tokens duplicados tras reconexiones o estado inconsistente cuando falla la red.
-3. **Inyección de prompts y ráfagas sin compuertas deterministas**: Exponer un flujo de agentes por WebSocket sin validación contractual, límite de tasa (*rate limiting*) ni detector de anomalías permite payloads abusivos, *prompt injection* y agotamiento de recursos.
+3. **Inyección de prompts y ráfagas sin compuertas deterministas**: Exponer un flujo de agentes por WebSocket sin validación contractual, límite de tasa (_rate limiting_) ni detector de anomalías permite payloads abusivos, _prompt injection_ y agotamiento de recursos.
 
 **`qwik2-resumable-streaming-copilot`** resuelve estos tres problemas combinando:
 
@@ -45,13 +45,13 @@ Los co-pilotos y consolas de agentes de IA modernos suelen sufrir **tres cuellos
 
 ## 📊 Tabla Comparativa de Trade-Offs
 
-| Dimensión Arquitectónica | SSR con Hidratación (React/Next) | SPA Cliente + WebSocket | **Qwik 2 Resumable + Clean Architecture (Este Proyecto)** |
-| :--- | :--- | :--- | :--- |
-| **JS ejecutado al arranque** | `O(n)` proporcional al árbol de componentes | Bundle completo antes del primer render útil | **`O(0)` — Cero hidratación inicial (`0.0 KB` ejecutados al cargar)** |
-| **Time to Interactive (TTI)** | Bloqueado por re-ejecución de listeners | Bloqueado por descarga y parseo del bundle | **Instantáneo: listeners serializados como QRL en DOM** |
-| **Gestión de Streaming WS** | Requiere `'use client'` + re-hidratación previa | Acoplada al ciclo de vida global de la SPA | **Lazy-bound via `noSerialize()` solo al despachar comandos** |
-| **Consistencia Optimistic UI** | Manual por hook o librería de caché | Propensa a duplicados en reconexión | **Reducer puro + `serverSeq` monotónico + rollback atómico** |
-| **Curva de Adopción / Trade-Off** | Ecosistema masivo, pero costo de hidratación | Simple mentalmente, peor SEO/TTFB | **Requiere disciplina de serialización (`$`, `QRL`, `noSerialize`)** |
+| Dimensión Arquitectónica          | SSR con Hidratación (React/Next)                | SPA Cliente + WebSocket                      | **Qwik 2 Resumable + Clean Architecture (Este Proyecto)**             |
+| :-------------------------------- | :---------------------------------------------- | :------------------------------------------- | :-------------------------------------------------------------------- |
+| **JS ejecutado al arranque**      | `O(n)` proporcional al árbol de componentes     | Bundle completo antes del primer render útil | **`O(0)` — Cero hidratación inicial (`0.0 KB` ejecutados al cargar)** |
+| **Time to Interactive (TTI)**     | Bloqueado por re-ejecución de listeners         | Bloqueado por descarga y parseo del bundle   | **Instantáneo: listeners serializados como QRL en DOM**               |
+| **Gestión de Streaming WS**       | Requiere `'use client'` + re-hidratación previa | Acoplada al ciclo de vida global de la SPA   | **Lazy-bound via `noSerialize()` solo al despachar comandos**         |
+| **Consistencia Optimistic UI**    | Manual por hook o librería de caché             | Propensa a duplicados en reconexión          | **Reducer puro + `serverSeq` monotónico + rollback atómico**          |
+| **Curva de Adopción / Trade-Off** | Ecosistema masivo, pero costo de hidratación    | Simple mentalmente, peor SEO/TTFB            | **Requiere disciplina de serialización (`$`, `QRL`, `noSerialize`)**  |
 
 ---
 
@@ -110,10 +110,11 @@ flowchart TD
 ```
 
 **Explicación por bloques:**
+
 - **Presentation (`src/routes`, `src/components`)**: Renderiza HTML completo en SSR con `routeLoader$` y mantiene únicamente estado JSON-serializable dentro de `useStore`. Los controladores imperativos (`WebSocketCopilotTransport`, casos de uso) se encapsulan en `noSerialize()` bajo demanda al primer evento `$`.
-- **Application (`src/application`)**: Orquesta el envío optimista, la verificación de *rate-limit* y *guardrails*, la recuperación ante caídas de red (`ReplayStreamSessionUseCase`) y la exportación de snapshots resumibles.
+- **Application (`src/application`)**: Orquesta el envío optimista, la verificación de _rate-limit_ y _guardrails_, la recuperación ante caídas de red (`ReplayStreamSessionUseCase`) y la exportación de snapshots resumibles.
 - **Domain (`src/domain`)**: Núcleo 100% agnóstico de Qwik, Vite o Node. Contiene la máquina de estados optimista, las políticas de seguridad con entropía de Shannon y el planificador multi-etapa de herramientas del agente.
-- **Infrastructure (`src/infrastructure`)**: Implementa los puertos del dominio con un servidor WebSocket real (`ws`), un cliente resiliente con `CircuitBreaker`, un transporte local determinista para modo *offline*/demo y validación contractual con `Zod`.
+- **Infrastructure (`src/infrastructure`)**: Implementa los puertos del dominio con un servidor WebSocket real (`ws`), un cliente resiliente con `CircuitBreaker`, un transporte local determinista para modo _offline_/demo y validación contractual con `Zod`.
 
 ---
 
@@ -160,7 +161,9 @@ En `src/routes/index.tsx`, `routeLoader$` genera la sesión semilla en el servid
 
 ```ts
 // src/components/CopilotWorkbench.tsx
-const runtimeRef = useSignal<NoSerialize<RuntimeControllers> | undefined>(undefined);
+const runtimeRef = useSignal<NoSerialize<RuntimeControllers> | undefined>(
+  undefined,
+);
 
 // Esta QRL ($) se descarga e instancia SOLO cuando el usuario envía un comando o cambia transporte
 const ensureRuntime$ = $((mode: TransportMode): RuntimeControllers => {
@@ -185,7 +188,12 @@ Cuando el usuario envía un prompt, `applyOptimisticSubmit` lo agrega inmediatam
 // src/domain/services/OptimisticCommandReducer.ts
 export function applyStreamTokenChunk(
   state: CopilotSessionState,
-  params: { commandId: string; tokenDelta: string; serverSeq: number; now: number },
+  params: {
+    commandId: string;
+    tokenDelta: string;
+    serverSeq: number;
+    now: number;
+  },
 ): CopilotSessionState {
   // Garantiza idempotencia en reconexiones/replays de WebSocket
   if (params.serverSeq <= state.metrics.lastAckedSeq) {
@@ -198,6 +206,7 @@ export function applyStreamTokenChunk(
 ### 3. Defensa Determinista contra Prompt Injection (`GuardrailPolicy.ts`)
 
 Antes de enviar cualquier prompt al transporte o al servidor WebSocket, `GuardrailPolicy` aplica dos capas sin llamadas externas ni latencia de red:
+
 1. **Patrones de inyección y comandos destructivos** (`ignore previous instructions`, `rm -rf /`, `curl ... | bash`, `<script>`, `DROP TABLE`).
 2. **Detector de entropía de Shannon $H(X)$**: calcula bits de entropía por carácter (`computeShannonEntropy`); si supera `4.85 bits/char` en payloads $\ge 48$ caracteres con alta densidad de símbolos no alfanuméricos, bloquea el payload ofuscado y dispara rollback automático.
 
@@ -273,9 +282,10 @@ qwik2-resumable-streaming-copilot/
 ## 🚀 Guía de Inicio Rápido (Paso a Paso)
 
 ### Prerrequisitos
+
 - **Node.js** `>= 20.3` (recomendado `22 LTS`)
 - **npm** `>= 10`
-- *(Opcional)* **Docker** para construir y validar el contenedor de producción
+- _(Opcional)_ **Docker** para construir y validar el contenedor de producción
 
 ### 1. Clonar e instalar dependencias
 
@@ -339,7 +349,7 @@ docker run -p 4173:4173 -p 8787:8787 qwik2-resumable-streaming-copilot
 La suite de **Vitest** (`vitest.config.ts`) verifica cada capa de la arquitectura con reporte de cobertura `v8` y umbrales mínimos configurados (`lines >= 80%`, `functions >= 80%`, `branches >= 75%`):
 
 - **Dominio (`tests/domain/`)**:
-  - `guardrailPolicy.test.ts`: prompts válidos, payloads vacíos, exceso de longitud (`>1200`), patrones de *prompt injection* / XSS y payloads ofuscados de alta entropía de Shannon (`> 4.85 bits/char`).
+  - `guardrailPolicy.test.ts`: prompts válidos, payloads vacíos, exceso de longitud (`>1200`), patrones de _prompt injection_ / XSS y payloads ofuscados de alta entropía de Shannon (`> 4.85 bits/char`).
   - `optimisticReducer.test.ts`: ciclo `optimistic_pending → streaming → verified`, idempotencia ante envíos duplicados, descarte de frames fuera de orden (`serverSeq <= lastAckedSeq`), cálculo de `TTFT` y rollback determinista preservando contadores previos.
 - **Aplicación (`tests/application/`)**:
   - `submitOptimisticCommand.test.ts`: flujo optimista completo, rollback ante bloqueo de guardrail, inyección de fallos de red (`simulateDrop`), agotamiento del `TokenBucketLimiter`, exportación de `ResumableSnapshot` y recuperación de secuencia vía `ReplayStreamSessionUseCase`.

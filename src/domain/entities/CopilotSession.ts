@@ -4,11 +4,7 @@
  */
 
 export type CommandStatus =
-  | "optimistic_pending"
-  | "streaming"
-  | "verified"
-  | "rolled_back"
-  | "failed";
+  "optimistic_pending" | "streaming" | "verified" | "rolled_back" | "failed";
 
 export type AgentStage =
   | "INTENT_PARSER"
@@ -71,7 +67,8 @@ export interface CopilotMetrics {
 export interface CopilotSessionState {
   readonly sessionId: string;
   readonly transportMode: TransportMode;
-  readonly connectionStatus: "connected" | "connecting" | "reconnecting" | "disconnected";
+  readonly connectionStatus:
+    "connected" | "connecting" | "reconnecting" | "disconnected";
   readonly circuitState: CircuitBreakerState;
   readonly commands: readonly CopilotCommand[];
   readonly metrics: CopilotMetrics;

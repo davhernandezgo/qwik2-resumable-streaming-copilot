@@ -80,7 +80,9 @@ export class WebSocketCopilotTransport implements ICopilotTransport {
               } catch {
                 // ignore close errors during timeout
               }
-              reject(new Error(`WebSocket connect timeout (${this.options.url})`));
+              reject(
+                new Error(`WebSocket connect timeout (${this.options.url})`),
+              );
             }
           }, this.connectTimeoutMs);
 
@@ -122,7 +124,9 @@ export class WebSocketCopilotTransport implements ICopilotTransport {
             if (!settled) {
               settled = true;
               clearTimeout(timer);
-              reject(new Error(`WebSocket connection error (${this.options.url})`));
+              reject(
+                new Error(`WebSocket connection error (${this.options.url})`),
+              );
             }
           });
 

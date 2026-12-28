@@ -27,19 +27,21 @@ interface PlanTemplate {
 const TEMPLATES: readonly PlanTemplate[] = [
   {
     matcher: /hydrat|resum|qwik|bundle|qrl/i,
-    intentSummary: "Classified intent: Qwik 2 Resumability & Zero-Hydration Audit",
+    intentSummary:
+      "Classified intent: Qwik 2 Resumability & Zero-Hydration Audit",
     toolTarget: "inspectQrlContainerBoundary",
     responseBody: [
       "### Resumability Audit Summary\n\n",
       "- **Initial Hydration Cost**: `0.0 KB` eager JS executed on page load.\n",
-      "- **Serialization Boundary**: SSR emitted `q:container=\"resumable\"` with serialized closures (`QRL`) attached directly to DOM event attributes.\n",
+      '- **Serialization Boundary**: SSR emitted `q:container="resumable"` with serialized closures (`QRL`) attached directly to DOM event attributes.\n',
       "- **Lazy Chunk Activation**: Handlers only download and execute on first user interaction (`onClick$`, `onSubmit$`).\n",
       "- **Recommendation**: Keep heavy WebSocket framing inside `$` event boundaries so cold TTFB stays under 15ms.",
     ].join(""),
   },
   {
     matcher: /websocket|ws|reconnect|backpressure|stream|latency/i,
-    intentSummary: "Classified intent: WebSocket Streaming & Replay Diagnostics",
+    intentSummary:
+      "Classified intent: WebSocket Streaming & Replay Diagnostics",
     toolTarget: "analyzeWsBackpressureAndReplay",
     responseBody: [
       "### WebSocket Streaming & Replay Analysis\n\n",
@@ -50,7 +52,8 @@ const TEMPLATES: readonly PlanTemplate[] = [
   },
   {
     matcher: /optimistic|rollback|state|reducer|invariant/i,
-    intentSummary: "Classified intent: Optimistic UI & Deterministic Rollback Check",
+    intentSummary:
+      "Classified intent: Optimistic UI & Deterministic Rollback Check",
     toolTarget: "verifyOptimisticReducerInvariants",
     responseBody: [
       "### Optimistic UI & Rollback Verification\n\n",
@@ -62,7 +65,8 @@ const TEMPLATES: readonly PlanTemplate[] = [
 ];
 
 const DEFAULT_TEMPLATE: Omit<PlanTemplate, "matcher"> = {
-  intentSummary: "Classified intent: General Architecture & Engineering Co-Pilot Query",
+  intentSummary:
+    "Classified intent: General Architecture & Engineering Co-Pilot Query",
   toolTarget: "synthesizeCleanArchitecturePlan",
   responseBody: [
     "### Co-Pilot Engineering Synthesis\n\n",
@@ -102,13 +106,15 @@ export class AgentStreamPlanner {
       {
         stage: "CODE_SYNTHESIZER",
         toolName: "streamTokenSynthesis",
-        summary: "Synthesizing incremental response frames with monotonic sequence IDs",
+        summary:
+          "Synthesizing incremental response frames with monotonic sequence IDs",
         durationMs: 11,
       },
       {
         stage: "SAFETY_VERIFIER",
         toolName: "verifyOutputInvariants",
-        summary: "Verified zero leaked secrets, bounded payload, and deterministic completion",
+        summary:
+          "Verified zero leaked secrets, bounded payload, and deterministic completion",
         durationMs: 3,
       },
     ];

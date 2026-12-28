@@ -53,15 +53,18 @@ const QUICK_PROMPTS: readonly {
 }[] = [
   {
     label: "Resumability Audit",
-    prompt: "Audit Qwik 2 resumable container boundaries and zero-hydration JS cost",
+    prompt:
+      "Audit Qwik 2 resumable container boundaries and zero-hydration JS cost",
   },
   {
     label: "WebSocket Replay Check",
-    prompt: "Diagnose WebSocket stream backpressure and monotonic sequence replay",
+    prompt:
+      "Diagnose WebSocket stream backpressure and monotonic sequence replay",
   },
   {
     label: "Optimistic UI Invariants",
-    prompt: "Verify optimistic command commit and deterministic rollback invariants",
+    prompt:
+      "Verify optimistic command commit and deterministic rollback invariants",
   },
   {
     label: "Test Guardrail Rollback",
@@ -222,9 +225,7 @@ export const CopilotWorkbench = component$<CopilotWorkbenchProps>(
       <main class="app-shell">
         <header class="topbar">
           <div>
-            <h1 class="brand-title">
-              Qwik 2 Resumable Streaming Co-Pilot
-            </h1>
+            <h1 class="brand-title">Qwik 2 Resumable Streaming Co-Pilot</h1>
             <p class="brand-subtitle">
               Zero-hydration SSR container · Bidirectional WebSocket Protocol ·
               Optimistic UI with deterministic rollback
@@ -271,7 +272,8 @@ export const CopilotWorkbench = component$<CopilotWorkbenchProps>(
                   onClick$={() => {
                     store.session = {
                       ...store.session,
-                      faultInjectionEnabled: !store.session.faultInjectionEnabled,
+                      faultInjectionEnabled:
+                        !store.session.faultInjectionEnabled,
                     };
                   }}
                 >
@@ -280,18 +282,10 @@ export const CopilotWorkbench = component$<CopilotWorkbenchProps>(
                 </button>
               </div>
               <div class="mode-group">
-                <button
-                  type="button"
-                  class="btn"
-                  onClick$={replayStream$}
-                >
+                <button type="button" class="btn" onClick$={replayStream$}>
                   Replay From #{store.session.metrics.lastAckedSeq}
                 </button>
-                <button
-                  type="button"
-                  class="btn"
-                  onClick$={exportSnapshot$}
-                >
+                <button type="button" class="btn" onClick$={exportSnapshot$}>
                   Inspect Resumable Snapshot
                 </button>
               </div>

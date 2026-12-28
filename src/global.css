@@ -12,8 +12,11 @@
   --ok-green: #22c55e;
   --warn-amber: #f59e0b;
   --err-red: #ef4444;
-  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono:
+    "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+  --font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 * {
@@ -24,7 +27,11 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background: radial-gradient(circle at top right, #131c36 0%, var(--bg-canvas) 55%);
+  background: radial-gradient(
+    circle at top right,
+    #131c36 0%,
+    var(--bg-canvas) 55%
+  );
   color: var(--text-primary);
   font-family: var(--font-sans);
   min-height: 100vh;
@@ -173,7 +180,9 @@ body {
   font-size: 0.82rem;
   font-weight: 600;
   padding: 0.5rem 0.85rem;
-  transition: border-color 120ms ease, transform 120ms ease;
+  transition:
+    border-color 120ms ease,
+    transform 120ms ease;
 }
 
 .btn:hover {

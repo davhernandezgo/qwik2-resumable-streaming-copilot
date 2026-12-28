@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import type { CopilotWireEvent } from "../../src/domain/ports/ICopilotTransport";
-import { startCopilotWsServer, type RunningCopilotWsServer } from "../../src/infrastructure/server/copilotWsServer";
+import {
+  startCopilotWsServer,
+  type RunningCopilotWsServer,
+} from "../../src/infrastructure/server/copilotWsServer";
 import {
   decodeClientFrame,
   decodeServerFrame,
@@ -71,7 +74,35 @@ describe("CopilotWebSocketProtocol & Live WebSocket Server Integration", () => {
 
     await transport.submitCommand("ws-cancel-1", "Analyze WebSocket replay");
     await transport.cancelCommand("ws-cancel-1");
-    await new Promise((r) => setTimeout(r, 80));
+    await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(
+        () =>
+          reject(new Error("Timed out waiting for USER_CANCELLED rollback")),
+        2000,
+      );
+      const check = setInterval(() => {
+        if (
+          events.some(
+            (e) =>
+              e.type === "stream.rollback" &&
+              e.commandId === "ws-cancel-1" &&
+              e.reasonCode === "USER_CANCELLED",
+          )
+        ) {
+          clearInterval(check);
+          clearTimeout(timeout);
+          resolve();
+        }
+      }, 15);
+    });
+
+    const cancelRollback = events.find(
+      (e) => e.type === "stream.rollback" && e.commandId === "ws-cancel-1",
+    );
+    expect(cancelRollback?.type).toBe("stream.rollback");
+    if (cancelRollback?.type === "stream.rollback") {
+      expect(cancelRollback.reasonCode).toBe("USER_CANCELLED");
+    }
 
     await transport.requestReplay(0);
     await new Promise((r) => setTimeout(r, 40));
@@ -124,7 +155,11 @@ describe("CopilotWebSocketProtocol & Live WebSocket Server Integration", () => {
         3000,
       );
       const check = setInterval(() => {
-        if (events.some((e) => e.type === "stream.complete" && e.commandId === "ws-cmd-1")) {
+        if (
+          events.some(
+            (e) => e.type === "stream.complete" && e.commandId === "ws-cmd-1",
+          )
+        ) {
           clearInterval(check);
           clearTimeout(timeout);
           resolve();
