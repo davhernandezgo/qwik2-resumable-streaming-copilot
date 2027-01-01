@@ -89,14 +89,37 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run Vitest Suite with Coverage
-        run: npm run test:coverage
+      - name: Run Vitest Suite with Coverage & JUnit Report
+        run: npx vitest run --coverage --reporter=verbose --reporter=junit --outputFile=test-results.xml
 
-      - name: Upload Coverage Artifact
+      - name: Publish Coverage Summary
+        if: always()
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            node -e '
+              const fs = require("fs");
+              const s = JSON.parse(fs.readFileSync("coverage/coverage-summary.json", "utf8")).total;
+              const lines = [
+                "### Vitest Coverage Summary",
+                "| Metric | Covered % |",
+                "| :--- | :--- |",
+                `| Lines | ${s.lines.pct}% |`,
+                `| Statements | ${s.statements.pct}% |`,
+                `| Functions | ${s.functions.pct}% |`,
+                `| Branches | ${s.branches.pct}% |`
+              ].join("\n");
+              fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines + "\n");
+            '
+          fi
+
+      - name: Upload Coverage & JUnit Artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: vitest-coverage
-          path: coverage/
+          name: vitest-coverage-and-junit
+          path: |
+            coverage/
+            test-results.xml
 
   build-and-docker:
     name: Qwik 2 Production Build & Docker Verification

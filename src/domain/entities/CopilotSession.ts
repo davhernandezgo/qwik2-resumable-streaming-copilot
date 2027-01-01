@@ -79,4 +79,5 @@ export interface ResumableSnapshot {
   readonly version: "qwik2-resumable-v1";
   readonly exportedAt: number;
   readonly session: CopilotSessionState;
+  readonly checksum?: string;
 }
