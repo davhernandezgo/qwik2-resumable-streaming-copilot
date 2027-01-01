@@ -10,6 +10,7 @@ node_modules/
 /tmp/
 /.qwik/
 /coverage/
+test-results.xml
 *.tsbuildinfo
 
 # Logs & OS

@@ -176,6 +176,7 @@ export async function startCopilotWsServer(
             sendFrame(ws, tokenFrame);
           }
 
+          if (emitCancelledIfNeeded()) return;
           const completeFrame: ServerWireFrame = {
             type: "stream.complete",
             commandId: frame.commandId,
@@ -186,12 +187,15 @@ export async function startCopilotWsServer(
           sendFrame(ws, completeFrame);
         }
       } catch (err) {
-        ws.send(
-          JSON.stringify({
-            type: "error",
-            message: err instanceof Error ? err.message : "Invalid wire frame",
-          }),
-        );
+        if (ws.readyState === ws.OPEN) {
+          ws.send(
+            JSON.stringify({
+              type: "error",
+              message:
+                err instanceof Error ? err.message : "Invalid wire frame",
+            }),
+          );
+        }
       }
     });
   });
